@@ -18,18 +18,18 @@ npm run dev
 
 Üretim derlemesi için `npm run build`.
 
-### Backend (Sprint 7–9)
+### Backend (Sprint 7–10)
 
 ```bash
 cd kampus-etkinlik/backend
 npm install
 cp .env.example .env     # Windows PowerShell: Copy-Item .env.example .env
-                         # MONGODB_URI'ye kendi MongoDB adresini yaz
+                         # MONGODB_URI'ye MongoDB adresini, JWT_SECRET'a uzun rastgele bir değer yaz
 npm run seed             # 6 örnek etkinlik
 npm run dev              # http://localhost:3000
 ```
 
-Veri MongoDB'de (Mongoose) durur. Endpoint'ler: `GET /health`, `GET /events` (`?search`, `?category`), `GET /events/upcoming`, `GET /events/:id`, `POST /events`, `PATCH /events/:id`, `DELETE /events/:id`. Tarihler `GG-AA-YYYY`. REST sözleşmesi ve Postman adımları için `kampus-etkinlik/backend/README.md`.
+Veri MongoDB'de (Mongoose) durur. Endpoint'ler: `GET /health`, `GET /events` (`?search`, `?category`), `GET /events/upcoming`, `GET /events/:id`, `POST /events`, `PATCH /events/:id`, `DELETE /events/:id`, `POST /auth/register`, `POST /auth/login`, `GET /auth/me`. Tarihler `GG-AA-YYYY`. Etkinlik oluşturmak, güncellemek ve silmek JWT token ister; bir etkinliği yalnızca sahibi değiştirebilir. REST sözleşmesi ve Postman adımları için `kampus-etkinlik/backend/README.md`.
 
 ## Route listesi
 
@@ -54,7 +54,7 @@ kampus-etkinlik/
 ├─ sprint2/    CSS ve responsive tasarım
 ├─ sprint3/    JavaScript ve DOM
 ├─ frontend/   Vite · TypeScript · React · React Router  ← yayınlanan ürün
-└─ backend/    Node · Express · MongoDB/Mongoose  (Sprint 7–9, localhost:3000)
+└─ backend/    Node · Express · MongoDB/Mongoose · JWT  (Sprint 7–10, localhost:3000)
 ```
 
 Dosya ayrıntıları için `kampus-etkinlik/frontend/README.md` ve `kampus-etkinlik/backend/README.md`.
