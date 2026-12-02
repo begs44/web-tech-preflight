@@ -4,8 +4,11 @@ import { connectDatabase } from "./config/database.js";
 
 const PORT = process.env.PORT || 3000;
 
-// Önce veritabanı, sonra sunucu.
+// Önce ayarlar ve veritabanı, sonra sunucu.
 try {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET tanımlı değil");
+  }
   await connectDatabase();
   app.listen(PORT, () => console.log(`API: http://localhost:${PORT}`));
 } catch (err) {
