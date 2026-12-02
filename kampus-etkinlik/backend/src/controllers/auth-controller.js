@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { User } from "../models/user-model.js";
 
 // POST /auth/register  { name, email, password }
@@ -27,6 +28,29 @@ export async function register(req, res, next) {
     if (err.name === "ValidationError") {
       return res.status(400).json({ error: { message: err.message } });
     }
+    next(err);
+  }
+}
+
+// POST /auth/login  { email, password } → { token, user }
+export async function login(req, res, next) {
+  try {
+    const { email, password } = req.body ?? {};
+    // Kullanıcı yok da, parola yanlış da aynı kod ve aynı mesaj: kimin kayıtlı olduğu sızmasın.
+    const invalid = () =>
+      res.status(401).json({ error: { message: "Invalid email or password" } });
+    if (!email || !password) return invalid();
+
+    const user = await User.findOne({ email: String(email).toLowerCase().trim() });
+    if (!user) return invalid();
+    const ok = await bcrypt.compare(String(password), user.passwordHash); // hash'ler === ile karşılaştırılmaz
+    if (!ok) return invalid();
+
+    const token = jwt.sign({ sub: user._id.toString() }, process.env.JWT_SECRET, {
+      expiresIn: process.env.JWT_EXPIRES_IN,
+    });
+    res.json({ token, user });
+  } catch (err) {
     next(err);
   }
 }
