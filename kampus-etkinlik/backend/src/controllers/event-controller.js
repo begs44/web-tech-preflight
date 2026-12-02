@@ -7,6 +7,16 @@ function notFound(res) {
   return res.status(404).json({ error: { message: "Event not found" } });
 }
 
+// "Seni tanıyorum ama bu senin değil."
+function forbidden(res) {
+  return res.status(403).json({ error: { message: "You can only change your own events" } });
+}
+
+// owner bir ObjectId, req.user.id metin: === ile karşılaştırmadan önce ikisi de metne çevrilir.
+function isOwner(event, userId) {
+  return String(event.owner) === String(userId);
+}
+
 // GET /events  (?search=atölye ve/veya ?category=Atölye)
 export async function getEvents(req, res, next) {
   try {
@@ -69,7 +79,12 @@ const KORUNAN_ALANLAR = ["_id", "owner", "createdAt", "updatedAt", "__v"];
 
 export async function updateEvent(req, res, next) {
   try {
+    // Önce bul (yoksa 404), sonra kimin olduğuna bak (değilse 403), en son değiştir.
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
+    const existing = await Event.findById(req.params.id);
+    if (!existing) return notFound(res);
+    if (!isOwner(existing, req.user.id)) return forbidden(res);
+
     const body = req.body ?? {};
     if (Object.keys(body).length === 0) {
       return res.status(400).json({ error: { message: "Body is empty" } });
@@ -98,8 +113,10 @@ export async function updateEvent(req, res, next) {
 export async function deleteEvent(req, res, next) {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-    const event = await Event.findByIdAndDelete(req.params.id);
+    const event = await Event.findById(req.params.id);
     if (!event) return notFound(res); // ikinci silme de buraya
+    if (!isOwner(event, req.user.id)) return forbidden(res);
+    await event.deleteOne();
     res.status(204).end();
   } catch (err) {
     next(err);
